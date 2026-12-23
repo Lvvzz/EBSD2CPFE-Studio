@@ -8,15 +8,14 @@ by Codex & Lu Weizheng
 
 EBSD2CPFE Studio 从二维 EBSD 扫描数据中重构晶粒，将晶粒映射到规则网格，再沿厚度方向拉伸，生成由 C3D8 单元组成的准三维代表性体积单元（RVE），并导出 Abaqus INP 文件。
 
+导出的 INP 文件面向 [OXFORD-UMAT 晶体塑性子程序](https://github.com/TarletonGroup/CrystalPlasticity)。
 ## 安装与启动
 
-1. 点击上方下载链接，运行 **EBSD2CPFE_Setup_Protected.exe**。安装包自带运行环境，无需另装 Python。
+1. 点击上方下载链接，运行 **EBSD2CPFE_Setup_Protected.exe**。安装包自带运行环境。
 2. 选择空目录，点击“开始安装”。升级时建议另选新目录，保留旧版和已有工程。
 3. 启动 EBSD2CPFE Studio，进入“数据导入”页面。
 
 ## 从扫描到 INP
-
-下面六张截图来自同一组钽（Ta）样品的实际建模过程。原始扫描包含 227,125 个测点，示例网格包含 109,020 个单元。
 
 [数据导入](#01-数据导入) · [晶粒重构](#02-晶粒重构) · [规则网格](#03-规则网格) · [材料设置](#04-材料设置) · [模型检查](#05-模型检查) · [模型导出](#06-模型导出)
 
@@ -64,4 +63,4 @@ EBSD2CPFE Studio 从二维 EBSD 扫描数据中重构晶粒，将晶粒映射到
 
 ## 问题反馈
 
-如有建议或遇到问题，请联系 Lu Weizheng（[luwz@szlab.ac.cn](mailto:luwz@szlab.ac.cn)）。反馈问题时，请附上软件版本、输入文件格式、操作步骤和报错信息。
+如有建议或遇到问题，请联系 Lu Weizheng（[luwz@szlab.ac.cn](mailto:luwz@szlab.ac.cn)）。
