@@ -1,66 +1,77 @@
 # EBSD2CPFE Studio
 
-**从 EBSD 扫描数据生成 Abaqus 晶体塑性有限元模型**
+**English** · [简体中文](README.zh-CN.md)
 
-by Codex & Lu Weizheng
+**Build Abaqus crystal plasticity finite element models from EBSD scans**
 
-**[直接下载 Windows x64 安装包（v0.0.1，约 69 MB）](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/download/v0.0.1/EBSD2CPFE_Setup_Protected.exe)** · [版本说明](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/tag/v0.0.1) · [SHA-256 校验值](SHA256SUMS.txt)
+by Lu Weizheng & Codex
 
-EBSD2CPFE Studio 从二维 EBSD 扫描数据中重构晶粒，将晶粒映射到规则网格，再沿厚度方向拉伸，生成由 C3D8 单元组成的准三维代表性体积单元（RVE），并导出 Abaqus INP 文件。
+**[Download for Windows x64 · v0.0.2](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/download/v0.0.2/EBSD2CPFE_Setup_Protected.exe)** · [Release notes](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/tag/v0.0.2) · [SHA-256](SHA256SUMS.txt)
 
-导出的 INP 文件面向 [OXFORD-UMAT 晶体塑性子程序](https://github.com/TarletonGroup/CrystalPlasticity)。
-## 安装与启动
+EBSD2CPFE Studio reconstructs grains from a 2D EBSD scan, maps them onto a regular grid and extrudes the grid into a quasi-3D representative volume element (RVE). It writes an Abaqus INP file with C3D8 elements for use with [OXFORD-UMAT](https://github.com/TarletonGroup/CrystalPlasticity).
 
-1. 点击上方下载链接，运行 **EBSD2CPFE_Setup_Protected.exe**。安装包自带运行环境。
-2. 选择空目录，点击“开始安装”。升级时建议另选新目录，保留旧版和已有工程。
-3. 启动 EBSD2CPFE Studio，进入“数据导入”页面。
+## Installation
 
-## 从扫描到 INP
+1. Download and run **EBSD2CPFE_Setup_Protected.exe**. The installer includes the runtime.
+2. Select an empty folder and click **开始安装** (Start installation). For upgrades, use a new folder to keep the previous version and existing projects.
+3. Launch the application and select **数据导入** (Import EBSD data). The desktop interface is in Chinese.
 
-[数据导入](#01-数据导入) · [晶粒重构](#02-晶粒重构) · [规则网格](#03-规则网格) · [材料设置](#04-材料设置) · [模型检查](#05-模型检查) · [模型导出](#06-模型导出)
+## From scan to INP
 
-### 01 数据导入
+### 01 Import EBSD data · 数据导入
 
-打开 ANG、CTF 或配对的 CPR/CRC 文件。CPR 与 CRC 需要同名并放在同一目录。读取后，结合取向图和扫描信息核对坐标方向、长度单位及物相。需要局部建模时，可直接在图中框选矩形区域。
+Open an ANG or CTF file, or a CPR/CRC pair. Paired files must share a base name and folder. Check the orientation map, axes, length unit and phases. Draw a rectangular region to model part of the scan.
 
-![数据导入页面，显示 Ta 样品的 IPF-Z 取向图及扫描统计](docs/screenshots/01.png)
+![Import EBSD data](docs/screenshots/01.png)
 
-### 02 晶粒重构
+### 02 Reconstruct grains · 晶粒重构
 
-根据扫描质量设置孔洞填补方式和晶粒分割角度。小晶粒可按扫描点数或物理面积筛选，再合并到同相邻近晶粒。拖动图中的分隔线，对比清理前后的晶界。
+Set the misorientation threshold and merge small grains into neighbors of the same phase by point count or area. New projects fill small internal holes and extend neighboring regions into remaining unindexed points by default. Check for real pores before using these options. Drag the divider to compare the maps.
 
-![晶粒重构页面，对比清理前后的晶粒形貌和粒径分布](docs/screenshots/02.png)
+![Reconstruct grains](docs/screenshots/02.png)
 
-### 03 规则网格
+### 03 Build a regular mesh · 规则网格
 
-设置 X、Y 方向的单元数、厚度层数和总厚度，选择晶粒映射方法。示例采用 **230 × 158 × 3** 个单元，总厚度为 **3 μm**。生成后可切换到三维视图检查模型。
+Choose the in-plane resolution, number of layers, total thickness and mapping method. The example uses **230 × 158 × 3** elements over a thickness of **3 μm**. Inspect the extruded mesh in 3D.
 
-![规则网格页面，显示三维模型、网格尺寸及晶粒映射统计](docs/screenshots/03.png)
+![Build a regular mesh](docs/screenshots/03.png)
 
-### 04 材料设置
+### 04 Assign materials · 材料设置
 
-选择晶粒取向和材料编号的赋值方式，按所用 UMAT 设置 DEPVAR。点击图中的晶粒，可查看该晶粒的取向、物相、单元数量及对应的材料卡。
+Grain-average orientation is the default. Choose how to assign material IDs and set DEPVAR for your UMAT. Select a grain to inspect its material card. You can append constants manually or import a numeric TXT, CSV or DAT file.
 
-![材料设置页面，高亮选中的晶粒并显示六个用户材料常数](docs/screenshots/04.png)
+![Assign materials](docs/screenshots/04.png)
 
-### 05 模型检查
+### 05 Set boundary conditions · 边界条件
 
-检查晶粒连通性、相比例变化、网格和材料分配。**绿色 ✓ 表示该项已检查，仍需查看右侧结果。** 本例中，映射后有 15 个晶粒消失、1 个晶粒断开。点击下方列表中的“定位”可查看对应区域，再判断是否需要调整网格分辨率或映射方法。
+Choose periodic constraints, end-face constraints or symmetry on negative faces. Rotate the model, select a face and inspect its periodic counterpart. Thickness magnification only changes the display. Positive targets indicate tension and negative targets indicate compression.
 
-![模型检查页面，定位映射后断开的晶粒并列出异常项目](docs/screenshots/05.png)
+![Set boundary conditions](docs/screenshots/05.png)
 
-### 06 模型导出
+### 06 Define analysis steps · 分析步设置
 
-选择输出目录，填写模型名，核对 INP 预览中的节点、单元和材料卡。可同时导出晶粒统计表、工程参数、质量报告和组织对比图。需要比较不同网格分辨率时，可使用批量方案。
+Choose a linear ramp, creep or stress relaxation. Specify the ramp duration or the rate on the first loading axis. For creep, hold nominal stress after the ramp. The example ramps to +400 MPa along X and −200 MPa along Y over 100 s, then holds for 10 h.
 
-![模型导出页面，显示 INP 预览、网格统计及输出文件清单](docs/screenshots/06.png)
+![Define analysis steps](docs/screenshots/06.png)
 
-## 在 Abaqus 中使用模型
+### 07 Check the model · 模型检查
 
-- **厚度方向**　各层沿用同一幅二维晶粒组织。增加层数可以细化厚度方向的网格，无法恢复未测量的三维晶粒形貌。
-- **材料接口**　导出的 INP 文件面向 [OXFORD-UMAT 晶体塑性子程序](https://github.com/TarletonGroup/CrystalPlasticity)。每个晶粒的用户材料卡依次写入三个欧拉角、晶粒编号、材料编号和标志位 0。使用前请核对所用 UMAT 版本对这六个常数的定义、取向约定和单位。
-- **求解准备**　导出的模型尚未设置载荷和边界条件。请按研究目的补充设置，并在 Abaqus 中验证模型与 UMAT 的兼容性。
+Review grain connectivity, phase fractions, element connectivity, materials, constraints and time increments. In this example, 15 grains disappear during mapping and one becomes disconnected. Locate affected grains before deciding whether to refine the mesh. Errors block export. Warnings require confirmation.
 
-## 问题反馈
+![Check the model](docs/screenshots/07.png)
 
-如有建议或遇到问题，请联系 Lu Weizheng（[luwz@szlab.ac.cn](mailto:luwz@szlab.ac.cn)）。
+### 08 Export the INP file · 模型导出
+
+Choose an output folder and model name. Inspect the INP preview, then export the model with optional grain statistics, project settings, a quality report and a comparison image. Use batch export to compare mesh resolutions.
+
+![Export the INP file](docs/screenshots/08.png)
+
+## Before running Abaqus
+
+- **Thickness.** Each layer repeats the measured 2D grain map. More layers refine the mesh through the thickness but cannot recover unmeasured 3D grain shapes.
+- **UMAT interface.** The first six constants are three Euler angles, grain ID, material ID and a flag set to 0. Optional constants start at PROPS(7). Verify the definitions, orientation convention and units against your UMAT.
+- **Solver checks.** Boundary conditions are off by default. If you leave them off, add loads and constraints in Abaqus. Run an Abaqus data check and validate the model with your UMAT before interpreting results.
+
+## Feedback
+
+Contact Lu Weizheng at [luwz@szlab.ac.cn](mailto:luwz@szlab.ac.cn).
