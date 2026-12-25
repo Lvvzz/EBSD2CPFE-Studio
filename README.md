@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**Build Abaqus crystal plasticity finite element models from EBSD scans**
+**Build Abaqus crystal plasticity finite element models RVE from EBSD data**
 
 by Lu Weizheng & Codex
 
