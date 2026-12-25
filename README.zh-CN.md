@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-**从 EBSD 扫描数据生成 Abaqus 晶体塑性有限元模型**
+**傻瓜式一键生成软件！从 EBSD 数据生成 Abaqus 晶体塑性有限元RVE模型**
 
 by Lu Weizheng & Codex
 
