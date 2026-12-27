@@ -2,20 +2,19 @@
 
 [English](README.md) · **简体中文**
 
-**傻瓜式一键生成软件！从 EBSD 数据生成 Abaqus 晶体塑性有限元RVE模型**
+**EBSD 数据生成 Abaqus 晶体塑性有限元RVE模型**
 
 by Lu Weizheng & Codex
 
 **[下载 Windows x64 安装包 · v0.0.2](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/download/v0.0.2/EBSD2CPFE_Setup_Protected.exe)** · [版本说明](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/tag/v0.0.2) · [SHA-256](SHA256SUMS.txt)
 
-EBSD2CPFE Studio 从二维 EBSD 扫描数据中重构晶粒，将晶粒映射到规则网格，再沿厚度方向拉伸，生成由 C3D8 单元组成的准三维代表性体积单元（RVE）。导出的 Abaqus INP 文件面向 [OXFORD-UMAT 晶体塑性子程序](https://github.com/TarletonGroup/CrystalPlasticity)。
+EBSD2CPFE Studio 从 EBSD 数据中重构晶粒，将晶粒映射到规则网格，生成准三维代表性体积单元（RVE）。导出的 Abaqus INP 文件面向 [OXFORD-UMAT 晶体塑性子程序](https://github.com/TarletonGroup/CrystalPlasticity)。
 
 ## 安装与启动
 
 1. 点击上方下载链接，运行 **EBSD2CPFE_Setup_Protected.exe**。安装包自带运行环境。
 2. 选择空目录，点击“开始安装”。升级时建议另选新目录，保留旧版和已有工程。
-3. 启动 EBSD2CPFE Studio，进入“数据导入”页面。桌面界面为中文。
-
+3. 启动 EBSD2CPFE Studio，进入“数据导入”页面。
 ## 从扫描到 INP
 
 ### 01 数据导入
