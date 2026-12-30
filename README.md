@@ -2,76 +2,58 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**Build Abaqus crystal plasticity finite element models RVE from EBSD data**
+Build a crystal plasticity RVE for Abaqus from an EBSD scan. Studio reconstructs the grains, maps them onto a regular C3D8 mesh and writes an INP file for [Oxford UMAT](https://github.com/TarletonGroup/CrystalPlasticity).
 
-by Lu Weizheng & Codex
+**[Download for Windows x64 · v0.1.0](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/download/v0.1.0/EBSD2CPFE_Setup_Protected.exe)** · [Release notes](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/tag/v0.1.0) · [SHA-256](SHA256SUMS.txt)
 
-**[Download for Windows x64 · v0.0.2](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/download/v0.0.2/EBSD2CPFE_Setup_Protected.exe)** · [Release notes](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/tag/v0.0.2) · [SHA-256](SHA256SUMS.txt)
+Run `EBSD2CPFE_Setup_Protected.exe`, choose an empty folder and click **开始安装**. The installer includes the runtime. The desktop interface is in Chinese.
 
-EBSD2CPFE Studio reconstructs grains from a 2D EBSD scan, maps them onto a regular grid and extrudes the grid into a quasi-3D representative volume element (RVE). It writes an Abaqus INP file with C3D8 elements for use with [OXFORD-UMAT](https://github.com/TarletonGroup/CrystalPlasticity).
+## How much does meshing change the texture?
 
-## Installation
+In the tantalum scan below, 87 grains remain after cleanup. Mapping the scan onto a 230 × 158 mesh leaves 72. The pole figures still look very similar. The {100} peak changes from 2.517 to 2.524 MRD, yet 15 grains disappear and one splits into disconnected regions. Check both the texture and the grain map before settling on a mesh size.
 
-1. Download and run **EBSD2CPFE_Setup_Protected.exe**. The installer includes the runtime.
-2. Select an empty folder and click **开始安装** (Start installation). For upgrades, use a new folder to keep the previous version and existing projects.
-3. Launch the application and select **数据导入** (Import EBSD data). The desktop interface is in Chinese.
+![Pole figures for the original Ta scan and the meshed RVE](docs/screenshots/05.png)
 
-## From scan to INP
+In **极图对比**, select the same phase in the scan and the RVE. The signed difference is RVE minus EBSD. Studio weights scan points by area and model grains by volume. You can export the orientations, pole densities and plotting scripts for Python, MATLAB or MTEX.
 
-### 01 Import EBSD data · 数据导入
+The default **MTEX · DVP** kernel uses a 10° halfwidth. High precision uses a 0.5° internal grid and reports values every 2° by default. The grid comparison shows how much the difference map changes when Studio repeats the calculation at another resolution. It does not measure agreement with an independent MTEX run.
 
-Open an ANG or CTF file, or a CPR/CRC pair. Paired files must share a base name and folder. Check the orientation map, axes, length unit and phases. Draw a rectangular region to model part of the scan.
+## Build the model
 
-![Import EBSD data](docs/screenshots/01.png)
+1. **Import and reconstruct.** Open an ANG, CTF or CPR/CRC pair in **数据导入**. Keep paired files together with the same base name. Check the length unit, phase and region of interest. In **晶粒重构**, review unindexed areas before filling them. Some may be real pores.
+2. **Choose the mesh.** Set the in-plane element counts, thickness and number of layers in **规则网格**. Turn on both grid lines and original grain boundaries to see where the mesh cuts across grains. Each layer repeats the same grain map. Adding layers refines the mesh through the thickness without adding new orientation measurements.
+3. **Assign materials.** In **材料设置**, the default uses the mean orientation of each grain. The first six UMAT constants are the three Bunge Euler angles in degrees, grain ID, material ID and a zero flag. Additional constants start at `PROPS(7)`. Check the order, units and `DEPVAR` against your UMAT.
+4. **Set the loading if needed.** Boundary conditions are off by default. In **边界条件** and **分析步设置**, the example ramps X to +400 MPa and Y to −200 MPa over 100 s, then holds nominal stress for 10 h. Your UMAT supplies the creep law.
+5. **Check and export.** In **模型检查**, locate lost or disconnected grains. Try a finer mesh if these grains matter to your analysis. In **模型导出**, inspect the INP preview and save the model and quality report. Run an Abaqus data check before solving.
 
-### 02 Reconstruct grains · 晶粒重构
+<details>
+<summary>Import, reconstruction and mesh</summary>
 
-Set the misorientation threshold and merge small grains into neighbors of the same phase by point count or area. New projects fill small internal holes and extend neighboring regions into remaining unindexed points by default. Check for real pores before using these options. Drag the divider to compare the maps.
+![Select the Ta scan and region of interest](docs/screenshots/01.png)
+![Compare grain boundaries before and after cleanup](docs/screenshots/02.png)
+![Check the element grid against the original boundaries](docs/screenshots/03.png)
 
-![Reconstruct grains](docs/screenshots/02.png)
+</details>
 
-### 03 Build a regular mesh · 规则网格
+<details>
+<summary>Material card, periodic constraints and biaxial creep</summary>
 
-Choose the in-plane resolution, number of layers, total thickness and mapping method. The example uses **230 × 158 × 3** elements over a thickness of **3 μm**. Inspect the extruded mesh in 3D.
+![Inspect a grain’s UMAT constants](docs/screenshots/04.png)
+![Periodic faces and loading directions](docs/screenshots/06.png)
+![Loading ramp and hold](docs/screenshots/07.png)
 
-![Build a regular mesh](docs/screenshots/03.png)
+</details>
 
-### 04 Assign materials · 材料设置
+<details>
+<summary>Model checks and INP export</summary>
 
-Grain-average orientation is the default. Choose how to assign material IDs and set DEPVAR for your UMAT. Select a grain to inspect its material card. You can append constants manually or import a numeric TXT, CSV or DAT file.
+![Locate grains affected by mapping](docs/screenshots/08.png)
+![Inspect the Abaqus input deck](docs/screenshots/09.png)
 
-![Assign materials](docs/screenshots/04.png)
-
-### 05 Set boundary conditions · 边界条件
-
-Choose periodic constraints, end-face constraints or symmetry on negative faces. Rotate the model, select a face and inspect its periodic counterpart. Thickness magnification only changes the display. Positive targets indicate tension and negative targets indicate compression.
-
-![Set boundary conditions](docs/screenshots/05.png)
-
-### 06 Define analysis steps · 分析步设置
-
-Choose a linear ramp, creep or stress relaxation. Specify the ramp duration or the rate on the first loading axis. For creep, hold nominal stress after the ramp. The example ramps to +400 MPa along X and −200 MPa along Y over 100 s, then holds for 10 h.
-
-![Define analysis steps](docs/screenshots/06.png)
-
-### 07 Check the model · 模型检查
-
-Review grain connectivity, phase fractions, element connectivity, materials, constraints and time increments. In this example, 15 grains disappear during mapping and one becomes disconnected. Locate affected grains before deciding whether to refine the mesh. Errors block export. Warnings require confirmation.
-
-![Check the model](docs/screenshots/07.png)
-
-### 08 Export the INP file · 模型导出
-
-Choose an output folder and model name. Inspect the INP preview, then export the model with optional grain statistics, project settings, a quality report and a comparison image. Use batch export to compare mesh resolutions.
-
-![Export the INP file](docs/screenshots/08.png)
-
-## Before running Abaqus
-
-- **Thickness.** Each layer repeats the measured 2D grain map. More layers refine the mesh through the thickness but cannot recover unmeasured 3D grain shapes.
-- **UMAT interface.** The first six constants are three Euler angles, grain ID, material ID and a flag set to 0. Optional constants start at PROPS(7). Verify the definitions, orientation convention and units against your UMAT.
-- **Solver checks.** Boundary conditions are off by default. If you leave them off, add loads and constraints in Abaqus. Run an Abaqus data check and validate the model with your UMAT before interpreting results.
+</details>
 
 ## Feedback
 
-Contact Lu Weizheng at [luwz@szlab.ac.cn](mailto:luwz@szlab.ac.cn).
+For a reproducible issue, please include the file format, mesh size and the step where it occurred. Contact [Lu Weizheng](mailto:luwz@szlab.ac.cn).
+
+by Lu Weizheng & Codex

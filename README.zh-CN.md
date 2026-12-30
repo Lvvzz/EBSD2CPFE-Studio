@@ -2,75 +2,58 @@
 
 [English](README.md) · **简体中文**
 
-**EBSD 数据生成 Abaqus 晶体塑性有限元RVE模型**
+从 EBSD 数据建立 Abaqus 晶体塑性有限元 RVE 模型。软件重构晶粒，将二维组织映射到规则的 C3D8 网格，导出适用于 [Oxford UMAT](https://github.com/TarletonGroup/CrystalPlasticity) 的 INP 文件。
 
-by Lu Weizheng & Codex
+**[下载 Windows x64 安装包 · v0.1.0](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/download/v0.1.0/EBSD2CPFE_Setup_Protected.exe)** · [版本说明](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/tag/v0.1.0) · [SHA-256 校验值](SHA256SUMS.txt)
 
-**[下载 Windows x64 安装包 · v0.0.2](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/download/v0.0.2/EBSD2CPFE_Setup_Protected.exe)** · [版本说明](https://github.com/Lvvzz/EBSD2CPFE-Studio/releases/tag/v0.0.2) · [SHA-256](SHA256SUMS.txt)
+运行 `EBSD2CPFE_Setup_Protected.exe`，选择空目录，点击“开始安装”。安装包自带运行环境。
 
-EBSD2CPFE Studio 从 EBSD 数据中重构晶粒，将晶粒映射到规则网格，生成准三维代表性体积单元（RVE）。导出的 Abaqus INP 文件面向 [OXFORD-UMAT 晶体塑性子程序](https://github.com/TarletonGroup/CrystalPlasticity)。
+## 划分网格后，织构变了多少？
 
-## 安装与启动
+下面这份钽样品的 EBSD 数据，清理后有 87 个晶粒。划分成 230 × 158 的面内网格后，模型里还剩 72 个。两组极图看起来很接近，{100} 峰值也只从 2.517 变到 2.524 MRD。但回到组织图上看，有 15 个晶粒消失，还有 1 个晶粒断开了。选网格尺寸时，这两项结果值得一起看。
 
-1. 点击上方下载链接，运行 **EBSD2CPFE_Setup_Protected.exe**。安装包自带运行环境。
-2. 选择空目录，点击“开始安装”。升级时建议另选新目录，保留旧版和已有工程。
-3. 启动 EBSD2CPFE Studio，进入“数据导入”页面。
-## 从扫描到 INP
+![钽样品的原始 EBSD 极图与 RVE 极图](docs/screenshots/05.png)
 
-### 01 数据导入
+在“极图对比”中勾选原始 EBSD 和 RVE 模型，选择同一物相。扫描点按面积加权，模型晶粒按体积加权。有符号差值取 RVE 减 EBSD。需要自己作图时，可以导出取向、极密度数据以及 Python、MATLAB 或 MTEX 脚本。
 
-打开 ANG、CTF 或配对的 CPR/CRC 文件。CPR 与 CRC 需要同名并放在同一目录。读取后，结合取向图和扫描信息核对坐标方向、长度单位及物相。需要局部建模时，可直接在图中框选矩形区域。
+默认核函数为 **MTEX · DVP**，半宽角 10°。高精度模式默认按 0.5° 的内部步长计算，每隔 2° 输出一个值。差值页的“网格差异”表示换一个内部步长复算后，差值图变化了多少。与 MTEX 独立计算结果的误差需要另行比对。
 
-![数据导入](docs/screenshots/01.png)
+## 从扫描数据到 INP
 
-### 02 晶粒重构
+1. **导入和重构。** 在“数据导入”中打开 ANG、CTF 或配对的 CPR/CRC 文件。CPR 和 CRC 需要同名，放在同一目录。核对长度单位、物相和建模区域。进入“晶粒重构”后，先看看未索引区是不是实际孔洞，再决定是否填补。
+2. **划分网格。** 在“规则网格”中设置 X、Y 方向的单元数、总厚度和层数。同时勾选“网格线”和“原始晶界”，可以看到哪些晶界被网格截断。厚度方向各层沿用同一幅二维组织，增加层数只能细化网格，无法补出未测量的三维晶粒形貌。
+3. **赋予材料参数。** “材料设置”默认使用晶粒平均取向。前六个常数依次为三个 Bunge 欧拉角（度）、晶粒编号、材料编号和标志位 0。附加参数从 `PROPS(7)` 开始。请按所用 UMAT 核对参数顺序、单位和 `DEPVAR`。
+4. **按需设置载荷。** 边界条件默认关闭。图中的双轴蠕变算例在“边界条件”和“分析步设置”中指定 X 向 +400 MPa、Y 向 −200 MPa，加载 100 s 后保持名义应力 10 h。蠕变响应由所用 UMAT 决定。
+5. **检查和导出。** 在“模型检查”中定位消失或断开的晶粒。如果这些晶粒会影响分析结果，可以加密网格再比较。最后在“模型导出”中核对 INP 预览，保存模型和质量报告。正式求解前，建议先在 Abaqus 中执行数据检查。
 
-设置晶粒分割角度，按扫描点数或面积筛选小晶粒，再合并到同相邻近晶粒。新工程默认填补同相内部小孔并扩展其余未索引区，使用前请先排除真实孔洞。拖动分隔线可对比清理前后的晶界。
+<details>
+<summary>查看数据导入、晶粒重构和规则网格</summary>
 
-![晶粒重构](docs/screenshots/02.png)
+![选择钽样品扫描数据和建模区域](docs/screenshots/01.png)
+![对照清理前后的晶界](docs/screenshots/02.png)
+![叠加显示单元网格和原始晶界](docs/screenshots/03.png)
 
-### 03 规则网格
+</details>
 
-设置 X、Y 方向的单元数、厚度层数和总厚度，选择晶粒映射方法。示例采用 **230 × 158 × 3** 个单元，总厚度为 **3 μm**。生成后可切换到三维视图检查模型。
+<details>
+<summary>查看材料卡、周期性边界条件和双轴蠕变加载历程</summary>
 
-![规则网格](docs/screenshots/03.png)
+![查看单个晶粒的材料参数](docs/screenshots/04.png)
+![周期面和加载方向](docs/screenshots/06.png)
+![加载和保载阶段](docs/screenshots/07.png)
 
-### 04 材料设置
+</details>
 
-默认使用晶粒平均取向。选择材料编号的赋值方式，按所用 UMAT 设置 DEPVAR。点击晶粒可查看材料卡。附加常数可以手动输入，也可以从 TXT、CSV 或 DAT 纯数值文件导入。
+<details>
+<summary>查看模型检查和 INP 导出</summary>
 
-![材料设置](docs/screenshots/04.png)
+![定位网格映射后出现异常的晶粒](docs/screenshots/08.png)
+![核对 Abaqus 输入文件](docs/screenshots/09.png)
 
-### 05 边界条件
-
-可选择周期性约束、常规端面约束或负向面对称约束。旋转三维模型，点击边界面查看对应周期面。厚度放大只影响显示。目标值为正表示拉伸，为负表示压缩。
-
-![边界条件](docs/screenshots/05.png)
-
-### 06 分析步设置
-
-可选择线性加载、蠕变或应力松弛。指定加载时间或首轴速率。蠕变方案在加载后保持名义应力。示例在 100 s 内将 X 向应力加载至 +400 MPa、Y 向加载至 −200 MPa，随后保载 10 h。
-
-![分析步设置](docs/screenshots/06.png)
-
-### 07 模型检查
-
-核对晶粒连通性、相比例、单元连接、材料分配、约束及时间增量。示例中，映射后有 15 个晶粒消失、1 个晶粒断开。定位异常晶粒后，再判断是否需要加密网格。错误会阻止导出，需复核项须确认后方可导出。
-
-![模型检查](docs/screenshots/07.png)
-
-### 08 模型导出
-
-选择输出目录，填写模型名，核对 INP 预览中的节点、单元和材料卡。可同时导出晶粒统计表、工程参数、质量报告和组织对比图。需要比较不同网格分辨率时，可使用批量方案。
-
-![模型导出](docs/screenshots/08.png)
-
-## 在 Abaqus 中使用模型
-
-- **厚度方向**　各层沿用同一幅二维晶粒组织。增加层数可以细化厚度方向的网格，无法恢复未测量的三维晶粒形貌。
-- **材料接口**　每个晶粒的用户材料卡依次写入三个欧拉角、晶粒编号、材料编号和标志位 0。附加常数从 PROPS(7) 开始。使用前请核对所用 UMAT 对参数的定义、取向约定和单位。
-- **求解准备**　边界条件默认关闭。若未启用，请在 Abaqus 中补充载荷和约束。分析结果前，请先执行 Abaqus 数据检查，并验证模型与 UMAT 的兼容性。
+</details>
 
 ## 问题反馈
 
-如有建议或遇到问题，请联系 Lu Weizheng（[luwz@szlab.ac.cn](mailto:luwz@szlab.ac.cn)）。
+请联系 Lu Weizheng（[luwz@szlab.ac.cn](mailto:luwz@szlab.ac.cn)）。如果遇到报错，请附上数据格式、网格尺寸和出错步骤，方便复现。
+
+by Lu Weizheng & Codex
