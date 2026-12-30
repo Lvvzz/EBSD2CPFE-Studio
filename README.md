@@ -8,6 +8,13 @@ Build a crystal plasticity RVE for Abaqus from an EBSD scan. Studio reconstructs
 
 Run `EBSD2CPFE_Setup_Protected.exe`, choose an empty folder and click **开始安装**. The installer includes the runtime. The desktop interface is in Chinese.
 
+## What's new in v0.1.0
+
+- **Pole figures.** Compare the original scan, reconstructed grains and RVE side by side. Export orientations, pole densities, difference maps and plotting scripts for Python, MATLAB or MTEX.
+- **Precision checks.** Choose the MTEX-compatible DVP kernel or vMF. Studio flags changes in the difference map or its peak direction when it repeats the calculation at a second grid spacing.
+- **Mesh preview.** Turning on the original grain boundaries no longer hides the element grid. You can now switch the two layers on and off independently.
+- **Desktop layout.** A single toolbar leaves more room for the model. In narrow windows, hover over an icon to see the command and its shortcut.
+
 ## How much does meshing change the texture?
 
 In the tantalum scan below, 87 grains remain after cleanup. Mapping the scan onto a 230 × 158 mesh leaves 72. The pole figures still look very similar. The {100} peak changes from 2.517 to 2.524 MRD, yet 15 grains disappear and one splits into disconnected regions. Check both the texture and the grain map before settling on a mesh size.
